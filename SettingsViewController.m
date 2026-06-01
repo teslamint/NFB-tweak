@@ -84,10 +84,9 @@ static UIFont *TwitterChirpFont(TwitterFontStyle style) {
         primaryColor = nil;
     }
     
-    HBAppearanceSettings *appearanceSettings = [[HBAppearanceSettings alloc] init];
-    appearanceSettings.tintColor = primaryColor;
-    appearanceSettings.largeTitleStyle = HBAppearanceSettingsLargeTitleStyleNever;
-    self.hb_appearanceSettings = appearanceSettings;
+    if (primaryColor) {
+        self.view.tintColor = primaryColor;
+    }
 }
 
 - (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary<NSKeyValueChangeKey,id> *)change context:(void *)context {
@@ -140,8 +139,8 @@ static UIFont *TwitterChirpFont(TwitterFontStyle style) {
 - (PSSpecifier *)newHBLinkCellWithTitle:(NSString *)titleText detailTitle:(NSString *)detailText url:(NSString *)url {
     PSSpecifier *HBLinkCell = [PSSpecifier preferenceSpecifierNamed:titleText target:self set:@selector(setPreferenceValue:specifier:) get:@selector(readPreferenceValue:) detail:nil cell:PSButtonCell edit:nil];
     
-    [HBLinkCell setButtonAction:@selector(hb_openURL:)];
-    [HBLinkCell setProperty:HBLinkTableCell.class forKey:@"cellClass"];
+    [HBLinkCell setButtonAction:@selector(openURLForSpecifier:)];
+    [HBLinkCell setProperty:BHButtonTableViewCell.class forKey:@"cellClass"];
     [HBLinkCell setProperty:url forKey:@"url"];
     if (detailText != nil) {
         [HBLinkCell setProperty:detailText forKey:@"subtitle"];
@@ -149,14 +148,15 @@ static UIFont *TwitterChirpFont(TwitterFontStyle style) {
     return HBLinkCell;
 }
 - (PSSpecifier *)newHBTwitterCellWithTitle:(NSString *)titleText twitterUsername:(NSString *)user customAvatarURL:(NSString *)avatarURL {
-    PSSpecifier *TwitterCell = [PSSpecifier preferenceSpecifierNamed:titleText target:self set:@selector(setPreferenceValue:specifier:) get:@selector(readPreferenceValue:) detail:nil cell:1 edit:nil];
+    PSSpecifier *TwitterCell = [PSSpecifier preferenceSpecifierNamed:titleText target:self set:@selector(setPreferenceValue:specifier:) get:@selector(readPreferenceValue:) detail:nil cell:PSButtonCell edit:nil];
     
-    [TwitterCell setButtonAction:@selector(hb_openURL:)];
-    [TwitterCell setProperty:HBTwitterCell.class forKey:@"cellClass"];
+    [TwitterCell setButtonAction:@selector(openURLForSpecifier:)];
+    [TwitterCell setProperty:BHButtonTableViewCell.class forKey:@"cellClass"];
     [TwitterCell setProperty:user forKey:@"user"];
     [TwitterCell setProperty:@YES forKey:@"big"];
     [TwitterCell setProperty:@56 forKey:@"height"];
     [TwitterCell setProperty:avatarURL forKey:@"iconURL"];
+    [TwitterCell setProperty:[NSString stringWithFormat:@"https://x.com/%@", user] forKey:@"url"];
     return TwitterCell;
 }
 - (NSArray *)specifiers {
@@ -464,6 +464,13 @@ static UIFont *TwitterChirpFont(TwitterFontStyle style) {
     return [Prefs valueForKey:[specifier identifier]]?:[specifier properties][@"default"];
 }
 
+
+- (void)openURLForSpecifier:(PSSpecifier *)specifier {
+    NSString *url = [specifier propertyForKey:@"url"];
+    if (url) {
+        [[UIApplication sharedApplication] openURL:[NSURL URLWithString:url] options:@{} completionHandler:nil];
+    }
+}
 
 - (void)fontPickerViewControllerDidPickFont:(UIFontPickerViewController *)viewController {
     NSString *fontName = viewController.selectedFontDescriptor.fontAttributes[UIFontDescriptorNameAttribute];

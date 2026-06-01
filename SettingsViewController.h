@@ -6,8 +6,6 @@
 //
 
 #import "TWHeaders.h"
-#import <CepheiPrefs/CepheiPrefs.h>
-#import <Cephei/HBPreferences.h>
 
 typedef NS_ENUM(NSInteger, DynamicSpecifierOperatorType) {
   EqualToOperatorType,
@@ -16,11 +14,11 @@ typedef NS_ENUM(NSInteger, DynamicSpecifierOperatorType) {
   LessThanOperatorType,
 };
 
-@interface SettingsViewController : HBListController
+@interface SettingsViewController : PSListController
 - (instancetype)initWithTwitterAccount:(TFNTwitterAccount *)account;
 @end
 
-@interface BHButtonTableViewCell : HBTintedTableCell
+@interface BHButtonTableViewCell : PSTableCell
 @end
 
 @interface BHSwitchTableCell : PSSwitchTableCell
