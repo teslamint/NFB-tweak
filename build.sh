@@ -1,7 +1,7 @@
 #!/bin/bash
 
 LONG=sideloaded:,rootless:,trollstore
-OPTS=$(getopt -a weather --longoptions "$LONG" -- "$@")
+OPTS=$(getopt -a --longoptions "$LONG" -- "$@")
 
 while :; do
   case "$1" in
